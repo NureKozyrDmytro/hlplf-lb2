@@ -1,0 +1,381 @@
+:root {
+  background: #f3f6f8;
+  color: #182431;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  border-radius: 6px;
+  background: #146c94;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 42px;
+  padding: 0.7rem 1rem;
+}
+
+button:hover:not(:disabled) {
+  background: #0d5271;
+}
+
+button:disabled {
+  background: #9aa9b4;
+  cursor: not-allowed;
+}
+
+.page {
+  margin: 0 auto;
+  max-width: 1220px;
+  padding: 20px;
+}
+
+.topbar {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.brand {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+}
+
+.brandMark {
+  align-items: center;
+  background: #1f2933;
+  border-radius: 8px;
+  color: #fff;
+  display: inline-flex;
+  font-weight: 800;
+  height: 44px;
+  justify-content: center;
+  width: 44px;
+}
+
+.brand strong,
+.brand span {
+  display: block;
+}
+
+.brand span,
+.summary,
+.muted,
+.productBody p,
+.orderCard p,
+.account span {
+  color: #657484;
+}
+
+.topbarStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.topbarStats span,
+.tag,
+.stock {
+  background: #e8f2f7;
+  border-radius: 999px;
+  color: #146c94;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 6px 10px;
+}
+
+h2 {
+  font-size: 1.08rem;
+  margin: 0 0 14px;
+}
+
+.notice,
+.toolbar,
+.productCard,
+.sidePanel section,
+.orderCard,
+.recommendations {
+  background: #fff;
+  border: 1px solid #dfe7ed;
+  border-radius: 8px;
+}
+
+.notice {
+  margin: 16px 0;
+  padding: 13px 16px;
+}
+
+.toolbar {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1fr 230px;
+  margin: 16px 0 20px;
+  padding: 16px;
+}
+
+label {
+  color: #516170;
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+input,
+select,
+textarea {
+  border: 1px solid #cbd6df;
+  border-radius: 6px;
+  color: #182431;
+  min-width: 0;
+  padding: 0.72rem;
+  width: 100%;
+}
+
+textarea {
+  min-height: 86px;
+  resize: vertical;
+}
+
+.layout {
+  align-items: start;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+
+.catalog {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.productCard {
+  display: grid;
+  overflow: hidden;
+}
+
+.productCard img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  width: 100%;
+}
+
+.productBody {
+  display: grid;
+  gap: 10px;
+  padding: 15px;
+}
+
+.productHeader,
+.productFooter,
+.panelTitle,
+.orderCard div {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.productBody h2 {
+  margin-bottom: 0;
+}
+
+.productBody p {
+  line-height: 1.45;
+  margin: 0;
+  min-height: 64px;
+}
+
+.stock {
+  background: #edf2f5;
+  color: #5f6f7c;
+}
+
+.productFooter {
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.productFooter strong,
+.total {
+  display: block;
+  font-size: 1.18rem;
+}
+
+.productFooter span {
+  color: #657484;
+  display: block;
+  font-size: 0.86rem;
+  margin-top: 3px;
+}
+
+.sidePanel {
+  display: grid;
+  gap: 14px;
+  position: sticky;
+  top: 16px;
+}
+
+.sidePanel section {
+  padding: 16px;
+}
+
+.panelTitle h2 {
+  margin: 0;
+}
+
+.panelTitle span {
+  background: #146c94;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 800;
+  min-width: 28px;
+  padding: 4px 9px;
+  text-align: center;
+}
+
+.tabs {
+  background: #edf2f5;
+  border-radius: 7px;
+  display: grid;
+  gap: 4px;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 12px;
+  padding: 4px;
+}
+
+.tabs button,
+.secondary,
+.cartItem button {
+  background: transparent;
+  color: #182431;
+}
+
+.tabs button.active {
+  background: #fff;
+  box-shadow: 0 1px 5px rgba(24, 36, 49, 0.12);
+}
+
+.form,
+.account {
+  display: grid;
+  gap: 10px;
+}
+
+.cartItem {
+  align-items: center;
+  border-bottom: 1px solid #edf1f4;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 11px 0;
+}
+
+.cartItem span {
+  overflow-wrap: anywhere;
+}
+
+.cartItem div {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+.cartItem button {
+  background: #edf2f5;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  width: 30px;
+}
+
+.total {
+  margin-top: 14px;
+}
+
+.orders,
+.recommendations {
+  margin-top: 26px;
+}
+
+.orderGrid,
+.recommendationList {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.orderCard {
+  padding: 16px;
+}
+
+.recommendations {
+  padding: 16px;
+}
+
+.recommendationList button {
+  align-items: center;
+  background: #1f2933;
+  display: flex;
+  justify-content: space-between;
+  min-height: 60px;
+  text-align: left;
+}
+
+.recommendationList span {
+  font-weight: 800;
+}
+
+@media (max-width: 1040px) {
+  .layout,
+  .catalog {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sidePanel {
+    grid-column: 1 / -1;
+    position: static;
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: 14px;
+  }
+
+  .topbar,
+  .productFooter {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .topbarStats {
+    justify-content: flex-start;
+  }
+
+  .toolbar,
+  .layout,
+  .catalog,
+  .orderGrid,
+  .recommendationList {
+    grid-template-columns: 1fr;
+  }
+}
