@@ -22,6 +22,11 @@ function App() {
   const [orders, setOrders] = useState([]);
   const [recommendations, setRecommendations] = useState([]);
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("info");
+  const [authError, setAuthError] = useState("");
+  const [orderError, setOrderError] = useState("");
+  const [isAuthSubmitting, setIsAuthSubmitting] = useState(false);
+  const [isOrderSubmitting, setIsOrderSubmitting] = useState(false);
   const [authMode, setAuthMode] = useState("login");
 
   const headers = useMemo(
@@ -43,6 +48,11 @@ function App() {
   const cartTotal = cartDetails.reduce((sum, item) => sum + (item.product?.price || 0) * item.quantity, 0);
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
+  function showMessage(text, type = "info") {
+    setMessage(text);
+    setMessageType(type);
+  }
+
   useEffect(() => {
     loadCatalog();
   }, [category, search]);
@@ -51,7 +61,7 @@ function App() {
     fetch(`${API_URL}/categories`)
       .then((response) => response.json())
       .then(setCategories)
-      .catch(() => setMessage("Не вдалося завантажити категорії."));
+      .catch(() => showMessage("Не вдалося завантажити категорії.", "error"));
   }, []);
 
   useEffect(() => {
@@ -79,7 +89,7 @@ function App() {
       const response = await fetch(`${API_URL}/products?${params}`);
       setProducts(await response.json());
     } catch {
-      setMessage("Сервер каталогу недоступний.");
+      showMessage("Сервер каталогу недоступний. Перевірте, чи запущено Node.js сервер.", "error");
     }
   }
 
@@ -103,7 +113,7 @@ function App() {
       }
       return [...current, { productId: product.id, quantity: 1 }];
     });
-    setMessage(`${product.name} додано в кошик.`);
+    showMessage(`${product.name} додано в кошик.`, "success");
   }
 
   function changeQuantity(productId, direction) {
@@ -116,54 +126,85 @@ function App() {
 
   async function submitAuth(event) {
     event.preventDefault();
+    setAuthError("");
+    setIsAuthSubmitting(true);
     const form = new FormData(event.currentTarget);
     const payload = Object.fromEntries(form.entries());
     const endpoint = authMode === "login" ? "login" : "register";
 
-    const response = await fetch(`${API_URL}/auth/${endpoint}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    const data = await response.json();
+    try {
+      const response = await fetch(`${API_URL}/auth/${endpoint}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json();
 
-    if (!response.ok) {
-      setMessage(data.message);
-      return;
+      if (!response.ok) {
+        setAuthError(data.message || "Не вдалося виконати вхід.");
+        showMessage(data.message || "Не вдалося виконати вхід.", "error");
+        return;
+      }
+
+      localStorage.setItem("token", data.token);
+      setToken(data.token);
+      setUser(data.user);
+      showMessage("Вхід виконано успішно.", "success");
+    } catch {
+      setAuthError("Сервер авторизації недоступний.");
+      showMessage("Сервер авторизації недоступний.", "error");
+    } finally {
+      setIsAuthSubmitting(false);
     }
-
-    localStorage.setItem("token", data.token);
-    setToken(data.token);
-    setUser(data.user);
-    setMessage("Вхід виконано успішно.");
   }
 
   async function submitOrder(event) {
     event.preventDefault();
+    setOrderError("");
 
-    if (!token) {
-      setMessage("Спочатку увійдіть в акаунт.");
+    if (!user || !token) {
+      setOrderError("Щоб оформити замовлення, спочатку увійдіть в акаунт.");
+      return;
+    }
+
+    if (!cart.length) {
+      setOrderError("Кошик порожній. Додайте хоча б один товар.");
       return;
     }
 
     const customer = Object.fromEntries(new FormData(event.currentTarget).entries());
-    const response = await fetch(`${API_URL}/orders`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ customer, items: cart })
-    });
-    const data = await response.json();
+    const missingField = ["name", "email", "phone", "address"].find((field) => !String(customer[field] || "").trim());
 
-    if (!response.ok) {
-      setMessage(data.message);
+    if (missingField) {
+      setOrderError("Заповніть усі поля доставки.");
       return;
     }
 
-    setCart([]);
-    setMessage(`Замовлення №${data.id} створено.`);
-    await loadCatalog();
-    await loadOrders();
-    await loadRecommendations();
+    setIsOrderSubmitting(true);
+
+    try {
+      const response = await fetch(`${API_URL}/orders`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ customer, items: cart })
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        setOrderError(data.message || "Не вдалося створити замовлення.");
+        return;
+      }
+
+      setCart([]);
+      showMessage(`Замовлення №${data.id} створено.`, "success");
+      await loadCatalog();
+      await loadOrders();
+      await loadRecommendations();
+    } catch {
+      setOrderError("Сервер замовлень недоступний.");
+    } finally {
+      setIsOrderSubmitting(false);
+    }
   }
 
   function logout() {
@@ -189,7 +230,7 @@ function App() {
         </div>
       </header>
 
-      {message && <div className="notice">{message}</div>}
+      {message && <div className={`notice ${messageType}`}>{message}</div>}
 
       <section className="toolbar">
         <div>
@@ -213,6 +254,12 @@ function App() {
 
       <section className="layout">
         <div className="catalog">
+          {products.length === 0 && (
+            <div className="emptyState">
+              Товарів не знайдено. Змініть пошук або категорію.
+            </div>
+          )}
+
           {products.map((product) => (
             <article className="productCard" key={product.id}>
               <img src={product.image} alt={product.name} />
@@ -262,7 +309,10 @@ function App() {
                   {authMode === "register" && <input name="name" placeholder="Ім'я" required />}
                   <input name="email" type="email" placeholder="Email" defaultValue="student11@example.com" required />
                   <input name="password" type="password" placeholder="Пароль" defaultValue="student11" required />
-                  <button>{authMode === "login" ? "Увійти" : "Створити акаунт"}</button>
+                  {authError && <p className="fieldError">{authError}</p>}
+                  <button disabled={isAuthSubmitting}>
+                    {isAuthSubmitting ? "Зачекайте..." : authMode === "login" ? "Увійти" : "Створити акаунт"}
+                  </button>
                 </form>
               </>
             )}
@@ -294,12 +344,20 @@ function App() {
 
           <section>
             <h2>Оформлення</h2>
-            <form className="form" onSubmit={submitOrder}>
+            {!user && (
+              <p className="hint errorHint">
+                Замовлення можна оформити тільки після входу в акаунт.
+              </p>
+            )}
+            <form className="form" onSubmit={submitOrder} noValidate>
               <input name="name" placeholder="ПІБ" defaultValue={user?.name || ""} required />
               <input name="email" type="email" placeholder="Email" defaultValue={user?.email || ""} required />
               <input name="phone" placeholder="Телефон" required />
               <textarea name="address" placeholder="Адреса доставки" required />
-              <button disabled={!cart.length}>Створити замовлення</button>
+              {orderError && <p className="fieldError">{orderError}</p>}
+              <button disabled={isOrderSubmitting}>
+                {isOrderSubmitting ? "Створення..." : !cart.length ? "Кошик порожній" : "Створити замовлення"}
+              </button>
             </form>
           </section>
         </aside>
@@ -308,6 +366,12 @@ function App() {
       <section className="orders">
         <h2>Мої замовлення</h2>
         <div className="orderGrid">
+          {user && orders.length === 0 && (
+            <div className="emptyState">У вас ще немає замовлень.</div>
+          )}
+          {!user && (
+            <div className="emptyState">Увійдіть в акаунт, щоб переглянути історію замовлень.</div>
+          )}
           {orders.map((order) => (
             <article className="orderCard" key={order.id}>
               <div>
@@ -328,8 +392,11 @@ function App() {
           <div className="recommendationList">
             {recommendations.map((product) => (
               <button key={product.id} onClick={() => addToCart(product)}>
-                {product.name}
-                <span>{currency.format(product.price)}</span>
+                <span>
+                  <strong>{product.name}</strong>
+                  <small>{product.category}</small>
+                </span>
+                <b>{currency.format(product.price)}</b>
               </button>
             ))}
           </div>

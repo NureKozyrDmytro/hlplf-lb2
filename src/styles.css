@@ -123,6 +123,23 @@ h2 {
   padding: 13px 16px;
 }
 
+.notice.info {
+  border-color: #b8d7e8;
+  color: #13506e;
+}
+
+.notice.success {
+  background: #edf8f1;
+  border-color: #b8e0c3;
+  color: #236238;
+}
+
+.notice.error {
+  background: #fff1f1;
+  border-color: #efb8b8;
+  color: #8b2b2b;
+}
+
 .toolbar {
   display: grid;
   gap: 14px;
@@ -280,6 +297,40 @@ textarea {
   gap: 10px;
 }
 
+.hint {
+  border-radius: 6px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  margin: 0 0 12px;
+  padding: 10px;
+}
+
+.errorHint {
+  background: #fff5e7;
+  color: #7a4a12;
+}
+
+.fieldError {
+  background: #fff1f1;
+  border: 1px solid #efb8b8;
+  border-radius: 6px;
+  color: #8b2b2b;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  margin: 0;
+  padding: 9px 10px;
+}
+
+.emptyState {
+  background: #fff;
+  border: 1px dashed #b9c8d3;
+  border-radius: 8px;
+  color: #657484;
+  grid-column: 1 / -1;
+  line-height: 1.45;
+  padding: 18px;
+}
+
 .cartItem {
   align-items: center;
   border-bottom: 1px solid #edf1f4;
@@ -335,13 +386,25 @@ textarea {
   align-items: center;
   background: #1f2933;
   display: flex;
+  gap: 12px;
   justify-content: space-between;
   min-height: 60px;
   text-align: left;
 }
 
 .recommendationList span {
+  display: grid;
+  gap: 3px;
+}
+
+.recommendationList small {
+  color: #c4d0da;
+  font-size: 0.78rem;
+}
+
+.recommendationList b {
   font-weight: 800;
+  white-space: nowrap;
 }
 
 @media (max-width: 1040px) {
